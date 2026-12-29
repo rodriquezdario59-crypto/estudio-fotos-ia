@@ -39,7 +39,7 @@
   </style>
 </head>
 <body>
-  <h1>📸 Estudio Fotográfico Gratuito</h1>
+  <h1>📸 Estudio Fotográfico Abierto</h1>
 
   <div class="card">
     <label>Vistas rápidas:</label>
@@ -50,24 +50,24 @@
       <button class="chip" onclick="setPreset('front portrait photograph of human head and shoulders, plain white background, studio lighting, realistic skin, raw photo')">Cabeza frontal</button>
     </div>
 
-    <label>Motor (elige Rápido para evitar colas):</label>
+    <label>Modelo abierto (sin filtros):</label>
     <select id="model">
-      <option value="Realistic Vision">Realistic Vision (Más rápido - 15s)</option>
-      <option value="Deliberate">Deliberate (Fotografía nítida - 20s)</option>
-      <option value="AlbedoBase XL (SDXL)">AlbedoBase XL (Alta resolución)</option>
+      <option value="epiCRealism">epiCRealism (Fotorrealismo anatómico)</option>
+      <option value="CyberRealistic">CyberRealistic (Alta definición)</option>
+      <option value="Juggernaut XL">Juggernaut XL (Cuerpo completo HD)</option>
     </select>
 
     <label>Prompt (describe tu foto):</label>
-    <textarea id="prompt" rows="3" placeholder="Escribe lo que quieres generar..."></textarea>
+    <textarea id="prompt" rows="3" placeholder="Escribe exactamente lo que quieres generar..."></textarea>
 
     <label>Tamaño:</label>
     <select id="size">
-      <option value="512x512">512 x 512 (Rápido sin cola)</option>
-      <option value="512x768">512 x 768 (Vertical)</option>
+      <option value="512x768">512 x 768 (Vertical cuerpo completo)</option>
+      <option value="512x512">512 x 512 (Cuadrado rápido)</option>
       <option value="768x512">768 x 512 (Horizontal)</option>
     </select>
 
-    <button id="genBtn" class="primary" onclick="generarHorde()">Generar Foto Gratis</button>
+    <button id="genBtn" class="primary" onclick="generarHorde()">Generar Foto Ahora</button>
     <div id="status"></div>
   </div>
 
@@ -101,12 +101,12 @@
       const status = document.getElementById("status");
 
       btn.disabled = true;
-      status.textContent = "Conectando con servidor libre...";
+      status.textContent = "Enviando con clave prioritaria...";
 
       try {
         const res = await fetch("https://aihorde.net" + "/api/v2/generate/async", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "apikey": "0000000000" },
+          headers: { "Content-Type": "application/json", "apikey": "MI1hrANOJo0IrOQw1jneoQ" },
           body: JSON.stringify({
             prompt: prompt + ", photorealistic, raw photo, 8k ### blurry, cartoon, illustration, watermark, distorted",
             params: { width: w, height: h, steps: 20, n: 1 },
