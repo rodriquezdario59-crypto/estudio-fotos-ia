@@ -39,10 +39,10 @@
   </style>
 </head>
 <body>
-  <h1>📸 Estudio Abierto IA (AI Horde)</h1>
+  <h1>📸 Estudio Fotográfico Rápido (Sin Cola)</h1>
 
   <div class="card">
-    <label>Plantillas rápidas:</label>
+    <label>Vistas rápidas:</label>
     <div class="presets">
       <button class="chip" onclick="setPreset('overhead rear photograph of a man head with short buzzcut hair, natural skin pores, soft studio light, neutral background, raw photo')">Cabeza superior/nuca</button>
       <button class="chip" onclick="setPreset('clean anatomical studio photo of human soles of feet, pure white background, even soft lighting, high detail, raw photo')">Plantas de pies</button>
@@ -50,29 +50,22 @@
       <button class="chip" onclick="setPreset('front portrait photograph of human head and shoulders, plain white background, studio lighting, realistic skin, raw photo')">Cabeza frontal</button>
     </div>
 
-    <label>Modelo abierto:</label>
-    <select id="model">
-      <option value="Flux.1-Schnell fp8 (Compact)">FLUX.1 Schnell (Máximo realismo)</option>
-      <option value="AlbedoBase XL (SDXL)">AlbedoBase XL (Fotografía anatómica)</option>
-      <option value="Realistic Vision">Realistic Vision (Clásico rápido)</option>
-    </select>
-
-    <label>Prompt (describe tu imagen):</label>
+    <label>Prompt (describe tu foto):</label>
     <textarea id="prompt" rows="3" placeholder="Escribe exactamente lo que quieres generar..."></textarea>
 
     <label>Tamaño:</label>
     <select id="size">
-      <option value="768x768">768 x 768 (Cuadrado HD)</option>
-      <option value="512x768">512 x 768 (Vertical)</option>
-      <option value="768x512">768 x 512 (Horizontal)</option>
+      <option value="1024x1024">1024 x 1024 (Cuadrado HD)</option>
+      <option value="768x1024">768 x 1024 (Vertical)</option>
+      <option value="1024x768">1024 x 768 (Horizontal)</option>
     </select>
 
-    <button id="genBtn" class="primary" onclick="generarHorde()">Generar Imagen</button>
+    <button id="genBtn" class="primary" onclick="generarRapido()">Generar Foto Ahora (~8s)</button>
     <div id="status"></div>
   </div>
 
   <div class="card" id="editorCard" style="display:none;">
-    <label>Ajustes de estudio antes de guardar:</label>
+    <label>Ajustes antes de descargar:</label>
     <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
 
     <div class="sliders">
@@ -82,7 +75,7 @@
       <div><label>Calidez: <span id="wVal">0%</span></label><input type="range" id="sepia" min="0" max="60" value="0" oninput="aplicarFiltros()" /></div>
     </div>
 
-    <button class="btn-save" onclick="guardarEnGaleria()">💾 Guardar en Galería (PNG)</button>
+    <button class="btn-save" onclick="descargarFoto()">💾 Descargar Foto Editada (PNG)</button>
   </div>
 
   <script>
@@ -91,59 +84,33 @@
 
     function setPreset(t) { document.getElementById("prompt").value = t; }
 
-    async function generarHorde() {
+    function generarRapido() {
       const prompt = document.getElementById("prompt").value.trim();
       if (!prompt) return alert("Escribe una descripción primero.");
 
-      const [w, h] = document.getElementById("size").value.split("x").map(Number);
-      const model = document.getElementById("model").value;
+      const [w, h] = document.getElementById("size").value.split("x");
+      const seed = Math.floor(Math.random() * 999999);
+      const q = encodeURIComponent(prompt + ", photorealistic, natural studio lighting, 8k raw photo");
+      const url = "https://pollinations.ai" + "/prompt/" + q + "?width=" + w + "&height=" + h + "&seed=" + seed + "&model=flux&nologo=true";
+
       const btn = document.getElementById("genBtn");
       const status = document.getElementById("status");
-
       btn.disabled = true;
-      status.textContent = "Enviando petición a red abierta AI Horde...";
+      status.textContent = "Generando imagen en alta definición (~8 segundos)...";
 
-      try {
-        const res = await fetch("https://aihorde.net" + "/api/v2/generate/async", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "apikey": "0000000000" },
-          body: JSON.stringify({
-            prompt: prompt + " ### blurry, cartoon, illustration, watermark, distorted",
-            params: { width: w, height: h, steps: 8, n: 1 },
-            models: [model],
-            nsfw: true,
-            censor_nsfw: false
-          })
-        });
-        const data = await res.json();
-        if (!data.id) throw new Error(data.message || "Error al iniciar");
-
-        let listo = false;
-        while (!listo) {
-          await new Promise(r => setTimeout(r, 4000));
-          const check = await fetch("https://aihorde.net" + "/api/v2/generate/check/" + data.id);
-          const st = await check.json();
-          status.textContent = `En cola (${st.queue_position || 0}) - Espera aprox: ${st.wait_time || 15}s...`;
-          if (st.done) listo = true;
-        }
-
-        const finalRes = await fetch("https://aihorde.net" + "/api/v2/generate/status/" + data.id);
-        const finalData = await finalRes.json();
-        const imgUrl = finalData.generations[0].img;
-
-        imgOriginal = new Image();
-        imgOriginal.crossOrigin = "anonymous";
-        imgOriginal.onload = () => {
-          btn.disabled = false;
-          status.textContent = "¡Foto generada! Edita o guarda en tu galería.";
-          document.getElementById("editorCard").style.display = "block";
-          aplicarFiltros();
-        };
-        imgOriginal.src = imgUrl;
-      } catch (e) {
+      imgOriginal = new Image();
+      imgOriginal.crossOrigin = "anonymous";
+      imgOriginal.onload = () => {
         btn.disabled = false;
-        status.textContent = "Error: " + e.message;
-      }
+        status.textContent = "¡Lista! Edita o descarga directo a tu teléfono.";
+        document.getElementById("editorCard").style.display = "block";
+        aplicarFiltros();
+      };
+      imgOriginal.onerror = () => {
+        btn.disabled = false;
+        status.textContent = "Tardó demasiado en responder, intenta tocar Generar de nuevo.";
+      };
+      imgOriginal.src = url;
     }
 
     function aplicarFiltros() {
@@ -164,9 +131,9 @@
       ctx.drawImage(imgOriginal, 0, 0);
     }
 
-    function guardarEnGaleria() {
+    function descargarFoto() {
       const dataUrl = document.getElementById("canvas").toDataURL("image/png");
-      const nombre = `anatomia_${Date.now()}.png`;
+      const nombre = `foto_${Date.now()}.png`;
       if (window.AndroidBridge) {
         window.AndroidBridge.saveImage(dataUrl, nombre);
       } else {
