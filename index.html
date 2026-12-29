@@ -5,96 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Estudio Fotográfico IA</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { margin: 0; background: #0b1120; color: #f8fafc; padding: 14px; }
-    h1 { font-size: 1.2rem; margin: 0 0 12px; color: #38bdf8; }
-    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 5px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; padding: 16px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 16px; color: #38bdf8; text-align: center; }
+    .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; font-weight: 500; }
     textarea, select {
-      width: 100%; background: #0f172a; color: #fff; border: 1px solid #334155;
-      border-radius: 8px; padding: 10px; font-size: 0.92rem; margin-bottom: 10px;
+      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 10px; padding: 12px; font-size: 0.95rem; margin-bottom: 12px; outline: none;
     }
-    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    textarea:focus, select:focus { border-color: #38bdf8; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .chip {
-      background: #334155; color: #e2e8f0; border: none; border-radius: 20px;
-      padding: 6px 11px; font-size: 0.78rem;
+      background: #334155; color: #e2e8f0; border: 1px solid #475569; border-radius: 20px;
+      padding: 7px 13px; font-size: 0.8rem; cursor: pointer;
     }
+    .chip:active { background: #0284c7; border-color: #38bdf8; }
     button.primary {
       width: 100%; background: #0284c7; color: #fff; border: none; border-radius: 10px;
-      padding: 13px; font-size: 1rem; font-weight: 600;
+      padding: 14px; font-size: 1rem; font-weight: 600; cursor: pointer;
     }
-    button.primary:disabled { opacity: 0.5; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .canvas-wrap {
       width: 100%; background: #020617; border-radius: 10px; overflow: hidden;
-      display: flex; justify-content: center; align-items: center; min-height: 240px;
+      display: flex; justify-content: center; align-items: center; min-height: 250px;
+      border: 1px solid #334155;
     }
     canvas { max-width: 100%; height: auto; display: block; }
-    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    input[type="range"] { width: 100%; }
+    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; }
     .btn-save {
       width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 10px;
-      padding: 13px; font-size: 0.95rem; font-weight: 600; margin-top: 12px;
+      padding: 14px; font-size: 1rem; font-weight: 600; margin-top: 14px; cursor: pointer;
     }
-    #status { font-size: 0.85rem; color: #38bdf8; text-align: center; margin-top: 10px; }
+    #status { font-size: 0.9rem; color: #38bdf8; text-align: center; margin-top: 12px; min-height: 20px; }
+    .error-msg { color: #f87171 !important; }
   </style>
 </head>
 <body>
-  <h1>📸 Estudio Fotográfico Abierto</h1>
+  <div class="container">
+    <h1>📸 Estudio Fotográfico Abierto</h1>
 
-  <div class="card">
-    <label>Vistas rápidas:</label>
-    <div class="presets">
-      <button class="chip" onclick="setPreset('overhead rear photograph of a man head with short buzzcut hair, natural skin pores, soft studio light, neutral background, raw photo')">Cabeza superior/nuca</button>
-      <button class="chip" onclick="setPreset('clean anatomical studio photo of human soles of feet, pure white background, even soft lighting, high detail, raw photo')">Plantas de pies</button>
-      <button class="chip" onclick="setPreset('side profile portrait photograph of human head and neck, white background, soft medical studio lighting, realistic skin texture')">Perfil cabeza</button>
-      <button class="chip" onclick="setPreset('front portrait photograph of human head and shoulders, plain white background, studio lighting, realistic skin, raw photo')">Cabeza frontal</button>
+    <div class="card">
+      <label>Vistas rápidas:</label>
+      <div class="presets">
+        <button type="button" class="chip" onclick="setPreset('overhead rear photograph of a man head with short buzzcut hair, natural skin pores, soft studio light, neutral background, raw photo')">Cabeza superior/nuca</button>
+        <button type="button" class="chip" onclick="setPreset('clean anatomical studio photo of human soles of feet, pure white background, even soft lighting, high detail, raw photo')">Plantas de pies</button>
+        <button type="button" class="chip" onclick="setPreset('side profile portrait photograph of human head and neck, white background, soft medical studio lighting, realistic skin texture')">Perfil cabeza</button>
+        <button type="button" class="chip" onclick="setPreset('front portrait photograph of human head and shoulders, plain white background, studio lighting, realistic skin, raw photo')">Cabeza frontal</button>
+      </div>
+
+      <label>Modelo abierto (sin filtros):</label>
+      <select id="model">
+        <option value="epiCRealism">epiCRealism (Fotorrealismo anatómico)</option>
+        <option value="CyberRealistic">CyberRealistic (Alta definición)</option>
+        <option value="Juggernaut XL">Juggernaut XL (Cuerpo completo HD)</option>
+      </select>
+
+      <label>Prompt (describe tu foto):</label>
+      <textarea id="prompt" rows="3" placeholder="Escribe exactamente lo que quieres generar..."></textarea>
+
+      <label>Tamaño:</label>
+      <select id="size">
+        <option value="512x768">512 x 768 (Vertical cuerpo completo)</option>
+        <option value="512x512">512 x 512 (Cuadrado rápido)</option>
+        <option value="768x512">768 x 512 (Horizontal)</option>
+      </select>
+
+      <button type="button" id="genBtn" class="primary" onclick="generarHorde()">Generar Foto Ahora</button>
+      <div id="status"></div>
     </div>
 
-    <label>Modelo abierto (sin filtros):</label>
-    <select id="model">
-      <option value="epiCRealism">epiCRealism (Fotorrealismo anatómico)</option>
-      <option value="CyberRealistic">CyberRealistic (Alta definición)</option>
-      <option value="Juggernaut XL">Juggernaut XL (Cuerpo completo HD)</option>
-    </select>
+    <div class="card" id="editorCard" style="display:none;">
+      <label>Ajustes antes de descargar:</label>
+      <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
 
-    <label>Prompt (describe tu foto):</label>
-    <textarea id="prompt" rows="3" placeholder="Escribe exactamente lo que quieres generar..."></textarea>
+      <div class="sliders">
+        <div><label>Brillo: <span id="bVal">100%</span></label><input type="range" id="brightness" min="50" max="150" value="100" oninput="aplicarFiltros()" /></div>
+        <div><label>Contraste: <span id="cVal">100%</span></label><input type="range" id="contrast" min="50" max="150" value="100" oninput="aplicarFiltros()" /></div>
+        <div><label>Saturación: <span id="sVal">100%</span></label><input type="range" id="saturate" min="0" max="150" value="100" oninput="aplicarFiltros()" /></div>
+        <div><label>Calidez: <span id="wVal">0%</span></label><input type="range" id="sepia" min="0" max="60" value="0" oninput="aplicarFiltros()" /></div>
+      </div>
 
-    <label>Tamaño:</label>
-    <select id="size">
-      <option value="512x768">512 x 768 (Vertical cuerpo completo)</option>
-      <option value="512x512">512 x 512 (Cuadrado rápido)</option>
-      <option value="768x512">768 x 512 (Horizontal)</option>
-    </select>
-
-    <button id="genBtn" class="primary" onclick="generarHorde()">Generar Foto Ahora</button>
-    <div id="status"></div>
-  </div>
-
-  <div class="card" id="editorCard" style="display:none;">
-    <label>Ajustes antes de descargar:</label>
-    <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
-
-    <div class="sliders">
-      <div><label>Brillo: <span id="bVal">100%</span></label><input type="range" id="brightness" min="50" max="150" value="100" oninput="aplicarFiltros()" /></div>
-      <div><label>Contraste: <span id="cVal">100%</span></label><input type="range" id="contrast" min="50" max="150" value="100" oninput="aplicarFiltros()" /></div>
-      <div><label>Saturación: <span id="sVal">100%</span></label><input type="range" id="saturate" min="0" max="150" value="100" oninput="aplicarFiltros()" /></div>
-      <div><label>Calidez: <span id="wVal">0%</span></label><input type="range" id="sepia" min="0" max="60" value="0" oninput="aplicarFiltros()" /></div>
+      <button type="button" class="btn-save" onclick="descargarFoto()">💾 Descargar Foto Editada (PNG)</button>
     </div>
-
-    <button class="btn-save" onclick="descargarFoto()">💾 Descargar Foto Editada (PNG)</button>
   </div>
 
   <script>
-    const WORKER_URL = "https://generador-ia.rodriguezdario59.workers.dev";
+    const WORKER_URL = "https://workers.dev";
     let imgOriginal = new Image();
     imgOriginal.crossOrigin = "anonymous";
 
-    function setPreset(t) { document.getElementById("prompt").value = t; }
+    function setPreset(t) {
+      document.getElementById("prompt").value = t;
+    }
 
     async function generarHorde() {
       const prompt = document.getElementById("prompt").value.trim();
-      if (!prompt) return alert("Escribe una descripción primero.");
+      if (!prompt) {
+        alert("Escribe una descripción primero.");
+        return;
+      }
 
       const [w, h] = document.getElementById("size").value.split("x").map(Number);
       const model = document.getElementById("model").value;
@@ -102,10 +114,11 @@
       const status = document.getElementById("status");
 
       btn.disabled = true;
-      status.textContent = "Conectando con servidor Cloudflare...";
+      status.classList.remove("error-msg");
+      status.textContent = "Enviando solicitud al servidor...";
 
       try {
-        const res = await fetch(`${WORKER_URL}/generar`, {
+        const res = await fetch(WORKER_URL + "/generar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -116,20 +129,34 @@
             censor_nsfw: false
           })
         });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error("Servidor respondió " + res.status + ": " + errText);
+        }
+
         const data = await res.json();
-        if (!data.id) throw new Error(data.message || data.error || "Error al iniciar");
+        if (!data.id) {
+          throw new Error(data.message || data.error || "No se recibió ID de generación.");
+        }
 
         let listo = false;
         while (!listo) {
           await new Promise(r => setTimeout(r, 3000));
-          const check = await fetch(`${WORKER_URL}/check/${data.id}`);
+          const check = await fetch(WORKER_URL + "/check/" + data.id);
           const st = await check.json();
-          status.textContent = `Turno: ${st.queue_position || 0} | Espera aprox: ${st.wait_time || 10}s...`;
+          status.textContent = "En cola — Turno: " + (st.queue_position || 0) + " | Espera aprox: " + (st.wait_time || 10) + "s...";
           if (st.done) listo = true;
         }
 
-        const finalRes = await fetch(`${WORKER_URL}/status/${data.id}`);
+        status.textContent = "Descargando imagen generada...";
+        const finalRes = await fetch(WORKER_URL + "/status/" + data.id);
         const finalData = await finalRes.json();
+
+        if (!finalData.generations || !finalData.generations.length) {
+          throw new Error("No se pudo recuperar la imagen final.");
+        }
+
         const imgUrl = finalData.generations[0].img;
 
         imgOriginal = new Image();
@@ -142,11 +169,14 @@
         };
         imgOriginal.onerror = () => {
           btn.disabled = false;
-          status.textContent = "Error al cargar la imagen generada.";
+          status.classList.add("error-msg");
+          status.textContent = "Error al cargar la imagen en el lienzo.";
         };
-        imgOriginal.src = `${WORKER_URL}/imagen?url=${encodeURIComponent(imgUrl)}`;
+        imgOriginal.src = WORKER_URL + "/imagen?url=" + encodeURIComponent(imgUrl);
+
       } catch (e) {
         btn.disabled = false;
+        status.classList.add("error-msg");
         status.textContent = "Error: " + e.message;
       }
     }
@@ -165,15 +195,14 @@
       const ctx = canvas.getContext("2d");
       canvas.width = imgOriginal.width;
       canvas.height = imgOriginal.height;
-      ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${w}%)`;
+      ctx.filter = "brightness(" + b + "%) contrast(" + c + "%) saturate(" + s + "%) sepia(" + w + "%)";
       ctx.drawImage(imgOriginal, 0, 0);
     }
 
     function descargarFoto() {
       const dataUrl = document.getElementById("canvas").toDataURL("image/png");
-      const nombre = `foto_${Date.now()}.png`;
       const a = document.createElement("a");
-      a.download = nombre;
+      a.download = "foto_" + Date.now() + ".png";
       a.href = dataUrl;
       a.click();
     }
