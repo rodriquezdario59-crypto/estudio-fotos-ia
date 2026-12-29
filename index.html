@@ -101,12 +101,12 @@
       const status = document.getElementById("status");
 
       btn.disabled = true;
-      status.textContent = "Enviando con clave prioritaria...";
+      status.textContent = "Conectando con clave prioritaria...";
 
       try {
         const res = await fetch("https://aihorde.net" + "/api/v2/generate/async", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "apikey": "MI1hrANOJo0IrOQw1jneoQ" },
+          headers: { "Content-Type": "application/json", "apikey": "MI1hrAN0Jo0IrOQw1jneoQ" },
           body: JSON.stringify({
             prompt: prompt + ", photorealistic, raw photo, 8k ### blurry, cartoon, illustration, watermark, distorted",
             params: { width: w, height: h, steps: 20, n: 1 },
