@@ -39,6 +39,11 @@
       width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 10px;
       padding: 14px; font-size: 1rem; font-weight: 600; margin-top: 14px; cursor: pointer;
     }
+    .btn-link {
+      display: block; width: 100%; text-align: center; background: #334155; color: #38bdf8;
+      text-decoration: none; border-radius: 10px; padding: 12px; font-size: 0.9rem;
+      font-weight: 600; margin-top: 10px;
+    }
     #status { font-size: 0.9rem; color: #38bdf8; text-align: center; margin-top: 12px; min-height: 20px; }
     .error-msg { color: #f87171 !important; }
   </style>
@@ -89,13 +94,13 @@
       </div>
 
       <button type="button" class="btn-save" onclick="descargarFoto()">💾 Descargar Foto Editada (PNG)</button>
+      <a id="directLink" class="btn-link" href="#" target="_blank" rel="noopener">🔗 Abrir imagen original para guardar</a>
     </div>
   </div>
-
   <script>
-    const WORKER_URL = "https://" + "generador-ia.rodriguezdario59.workers.dev";
+    const API_URL = "https://" + "aihorde.net/api/v2/generate";
+    const API_KEY = "MI1hrAN0Jo0IrOQw1jneoQ";
     let imgOriginal = new Image();
-    imgOriginal.crossOrigin = "anonymous";
 
     function setPreset(t) {
       document.getElementById("prompt").value = t;
@@ -115,12 +120,16 @@
 
       btn.disabled = true;
       status.classList.remove("error-msg");
-      status.textContent = "Enviando solicitud al servidor...";
+      status.textContent = "Conectando con clave prioritaria...";
 
       try {
-        const res = await fetch(WORKER_URL + "/generar", {
+        const res = await fetch(API_URL + "/async", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": API_KEY,
+            "Client-Agent": "EstudioFotosIA:1.0:rodriguezdario59"
+          },
           body: JSON.stringify({
             prompt: prompt + ", photorealistic, raw photo, 8k ### blurry, cartoon, illustration, watermark, distorted",
             params: { width: w, height: h, steps: 20, n: 1 },
@@ -130,49 +139,45 @@
           })
         });
 
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error("Servidor respondió " + res.status + ": " + errText);
-        }
-
         const data = await res.json();
-        if (!data.id) {
-          throw new Error(data.message || data.error || "No se recibió ID de generación.");
+        if (!res.ok || !data.id) {
+          throw new Error(data.message || "Error al iniciar la solicitud.");
         }
 
         let listo = false;
         while (!listo) {
           await new Promise(r => setTimeout(r, 3000));
-          const check = await fetch(WORKER_URL + "/check/" + data.id);
+          const check = await fetch(API_URL + "/check/" + data.id);
           const st = await check.json();
-          status.textContent = "En cola — Turno: " + (st.queue_position || 0) + " | Espera aprox: " + (st.wait_time || 10) + "s...";
+          status.textContent = "Turno: " + (st.queue_position || 0) + " | Espera aprox: " + (st.wait_time || 10) + "s...";
           if (st.done) listo = true;
         }
 
-        status.textContent = "Descargando imagen generada...";
-        const finalRes = await fetch(WORKER_URL + "/status/" + data.id);
+        status.textContent = "Recuperando fotografía...";
+        const finalRes = await fetch(API_URL + "/status/" + data.id);
         const finalData = await finalRes.json();
 
         if (!finalData.generations || !finalData.generations.length) {
-          throw new Error("No se pudo recuperar la imagen final.");
+          throw new Error("No se recibió la imagen generada.");
         }
 
         const imgUrl = finalData.generations[0].img;
+        document.getElementById("directLink").href = imgUrl;
 
         imgOriginal = new Image();
         imgOriginal.crossOrigin = "anonymous";
         imgOriginal.onload = () => {
           btn.disabled = false;
-          status.textContent = "¡Foto lista! Edita o descarga directo.";
+          status.textContent = "¡Foto lista! Edita o descarga abajo.";
           document.getElementById("editorCard").style.display = "block";
           aplicarFiltros();
         };
         imgOriginal.onerror = () => {
           btn.disabled = false;
-          status.classList.add("error-msg");
-          status.textContent = "Error al cargar la imagen en el lienzo.";
+          status.textContent = "¡Foto generada! Toca el botón azul de abajo para abrirla y guardarla.";
+          document.getElementById("editorCard").style.display = "block";
         };
-        imgOriginal.src = WORKER_URL + "/imagen?url=" + encodeURIComponent(imgUrl);
+        imgOriginal.src = imgUrl;
 
       } catch (e) {
         btn.disabled = false;
@@ -200,11 +205,15 @@
     }
 
     function descargarFoto() {
-      const dataUrl = document.getElementById("canvas").toDataURL("image/png");
-      const a = document.createElement("a");
-      a.download = "foto_" + Date.now() + ".png";
-      a.href = dataUrl;
-      a.click();
+      try {
+        const dataUrl = document.getElementById("canvas").toDataURL("image/png");
+        const a = document.createElement("a");
+        a.download = "foto_" + Date.now() + ".png";
+        a.href = dataUrl;
+        a.click();
+      } catch (err) {
+        alert("Usa el botón 'Abrir imagen original para guardar' y mantén presionada la foto para descargarla.");
+      }
     }
   </script>
 </body>
